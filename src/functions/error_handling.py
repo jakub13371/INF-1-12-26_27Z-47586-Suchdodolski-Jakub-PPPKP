@@ -54,44 +54,68 @@ def divide_report(a, b):
 def convert_with_log(value, log):
     # try: return int(value)  finally: log.append("closed")
     # No except: a ValueError leaves the function, but finally still runs first.
-    pass
+    try:
+        return int(value)
+    finally:
+        log.append("closed")
 
 
 def describe_error(value):
     # Try int(value). On ValueError return "Error: " + the error message (except ValueError as error: str(error)).
     # Return "OK" when there is no error.
-    pass
+    try:
+        int(value)
+    except ValueError as error:
+        return "Error: " + str(error)
+    return "OK"
 
 
 def load_setting(settings, key):
     # Return settings[key]. If the key is missing, raise ValueError(f"Missing setting: {key}")
     # from the original KeyError (except KeyError as error: raise ValueError(...) from error).
-    pass
+    try:
+        return settings[key]
+    except KeyError as error:
+        raise ValueError(f"Missing setting: {key}") from error
 
 
 def parse_or_log(text, log):
     # Return int(text). If it fails, append text to log and re-raise the same error with a bare "raise".
-    pass
+    try:
+        return int(text)
+    except ValueError:
+        log.append(text)
+        raise
 
 
 def check_positive(value):
     # assert value > 0, "value must be positive"  - then return value.
     # A failed assert raises AssertionError. Asserts are for programmer mistakes, not user input
     # (python -O turns them off).
-    pass
+    assert value > 0, "value must be positive"
+    return value
 
 
 def lookup(container, key, default=None):
     # Return container[key], or default if it fails with IndexError (list) or KeyError (dict).
     # Catch both at once with their common parent class: except LookupError.
     # Other errors (e.g. TypeError for a list with a str key) must not be caught.
-    pass
+    try:
+        return container[key]
+    except LookupError:
+        return default
 
 
 def convert_status(value):
     # Try int(value) and return "ok". Use two separate except blocks:
     # except ValueError -> return "bad value" (e.g. "abc"), except TypeError -> return "bad type" (e.g. None, [1]).
-    pass
+    try:
+        int(value)
+        return "ok"
+    except ValueError:
+        return "bad value"
+    except TypeError:
+        return "bad type"
 
 
 def classify_lookup(container, key):
@@ -99,4 +123,9 @@ def classify_lookup(container, key):
     # except KeyError -> return "missing key", except LookupError -> return "lookup failed".
     # Order matters: Python uses the first matching block, so the more specific KeyError must come first
     # (with LookupError first, the KeyError block would never run).
-    pass
+    try:
+        return container[key]
+    except KeyError:
+        return "missing key"
+    except LookupError:
+        return "lookup failed"
